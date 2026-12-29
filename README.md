@@ -14,17 +14,14 @@ Open `index.html` in a modern browser. No installation, build or network connect
 
 ### Deploy to Namecheap cPanel
 
-This project includes a small Node.js server (`server.js`) that serves the site and listens on the port assigned by cPanel. In cPanel, create a Node.js application using Node.js 20, set its application root to a directory outside `public_html`, and set its startup file to `server.js`. The workflow uploads the app to that root and restarts it through Passenger.
+This project includes a small Node.js server (`server.js`) that serves the site and listens on the port assigned by cPanel. In cPanel, create a Node.js application using Node.js 20, set its application root to a directory outside `public_html`, and set its startup file to `server.js`. The workflow uploads the app to that root over FTPS and uploads a refreshed `tmp/restart.txt` marker so Passenger restarts the app.
 
-Enable SSH access in Namecheap/cPanel, add the GitHub Actions public key to the cPanel account's `~/.ssh/authorized_keys`, and add these repository Actions secrets:
+Create a dedicated cPanel FTP account with write access to the Node.js application's root, and use FTPS (explicit TLS) on port 21. Add these repository Actions secrets:
 
-- `CPANEL_HOST`: your Namecheap server hostname
-- `CPANEL_SSH_PORT`: SSH port (usually `22`)
-- `CPANEL_USER`: your cPanel/SSH username
-- `CPANEL_SSH_PRIVATE_KEY`: private key corresponding to the authorized public key
-- `CPANEL_KNOWN_HOSTS`: verified SSH host-key entry for the server
-- `CPANEL_APP_PATH`: absolute path to the Node.js application's root
+- `CPANEL_FTP_HOST`: the Namecheap FTP hostname covered by its TLS certificate
+- `CPANEL_FTP_USER`: the dedicated FTP username
+- `CPANEL_FTP_PASSWORD`: the FTP account password
 
-Push to `main` or run **Deploy to Namecheap cPanel** manually from the Actions tab. The workflow tests the project before upload. Inputs and playback state last until the page reloads.
+Add a repository Actions variable named `CPANEL_FTP_SERVER_DIR` for the app root path from the FTP account's starting directory, including a trailing slash. The workflow tests the project before uploading. Push to `main` or run **Deploy to Namecheap cPanel** manually from the Actions tab. Inputs and playback state last until the page reloads.
 
 See [DEPLOYMENT_FLOW.md](./DEPLOYMENT_FLOW.md) for a Mermaid diagram and a step-by-step overview of the deployment.

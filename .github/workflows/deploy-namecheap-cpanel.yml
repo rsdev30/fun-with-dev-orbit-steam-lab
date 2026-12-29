@@ -27,34 +27,37 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Configure SSH
+      - name: Validate FTPS destination
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_KNOWN_HOSTS }}
+          FTP_SERVER_DIR: ${{ vars.CPANEL_FTP_SERVER_DIR }}
         run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
-
-      - name: Upload app and restart cPanel Node.js app
-        env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
-          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT || '22' }}
-          CPANEL_USER: ${{ secrets.CPANEL_USER }}
-          CPANEL_APP_PATH: ${{ secrets.CPANEL_APP_PATH }}
-        run: |
-          case "$CPANEL_APP_PATH" in
-            /*) ;;
-            *) echo "CPANEL_APP_PATH must be an absolute path." >&2; exit 1 ;;
+          if [ -z "$FTP_SERVER_DIR" ]; then
+            echo "Set the CPANEL_FTP_SERVER_DIR repository variable." >&2
+            exit 1
+          fi
+          case "$FTP_SERVER_DIR" in
+            */) ;;
+            *) echo "CPANEL_FTP_SERVER_DIR must end with a slash." >&2; exit 1 ;;
           esac
 
-          tar \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='tests' \
-            --exclude='node_modules' \
-            -czf - . |
-            ssh -p "$CPANEL_SSH_PORT" "$CPANEL_USER@$CPANEL_HOST" \
-              "mkdir -p '$CPANEL_APP_PATH' && tar -xzf - -C '$CPANEL_APP_PATH' && mkdir -p '$CPANEL_APP_PATH/tmp' && touch '$CPANEL_APP_PATH/tmp/restart.txt'"
+      - name: Prepare Passenger restart marker
+        run: |
+          mkdir -p tmp
+          date -u +%s%N > tmp/restart.txt
+
+      - name: Deploy app over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.CPANEL_FTP_HOST }}
+          username: ${{ secrets.CPANEL_FTP_USER }}
+          password: ${{ secrets.CPANEL_FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          security: strict
+          server-dir: ${{ vars.CPANEL_FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/tests/**
+            **/node_modules/**
