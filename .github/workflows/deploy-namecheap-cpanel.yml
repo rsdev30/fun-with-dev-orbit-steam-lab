@@ -60,7 +60,7 @@ jobs:
           password: ${{ secrets.CPANEL_FTP_PASSWORD }}
           protocol: ftps
           port: 21
-          security: strict
+          security: loose
           server-dir: ${{ vars.CPANEL_FTP_SERVER_DIR }}
           exclude: |
             **/.git*
