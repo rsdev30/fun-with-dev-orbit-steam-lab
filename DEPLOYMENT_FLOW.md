@@ -6,23 +6,24 @@ This diagram summarizes how `.github/workflows/deploy-namecheap-cpanel.yml` move
 flowchart TD
     A[Push commit to main] --> C
     B[Manually run workflow_dispatch] --> C
-    C[GitHub Actions starts deployment job<br/>Ubuntu runner] --> D[Checkout repository]
-    D --> E[Set up Node.js 20]
-    E --> F{npm test passes?}
-    F -- No --> G[Stop job<br/>No upload or restart]
-    F -- Yes --> H[Create a fresh tmp/restart.txt marker]
-    H --> I[FTP Deploy Action connects over FTPS<br/>using repository secrets]
-    I --> J[Sync application files to configured FTP directory]
-    J --> K[Upload refreshed app-root/tmp/restart.txt]
-    K --> L[Passenger restarts configured Node.js app]
-    L --> M[server.js serves index.html and src assets]
-    M --> N[Visitor opens the cPanel app URL]
+    C[GitHub Actions starts deployment job<br/>Ubuntu runner] --> D[Initialize SHA-256 Git workspace]
+    D --> E[Fetch workflow commit from GitHub]
+    E --> F[Set up Node.js 20]
+    F --> G{npm test passes?}
+    G -- No --> H[Stop job<br/>No upload or restart]
+    G -- Yes --> I[Create a fresh tmp/restart.txt marker]
+    I --> J[FTP Deploy Action connects over FTPS<br/>using repository secrets]
+    J --> K[Sync application files to configured FTP directory]
+    K --> L[Upload refreshed app-root/tmp/restart.txt]
+    L --> M[Passenger restarts configured Node.js app]
+    M --> N[server.js serves index.html and src assets]
+    N --> O[Visitor opens the cPanel app URL]
 ```
 
 ## What happens at each stage
 
 1. A push to `main` or a manual workflow run starts the job. The workflow's concurrency group prevents simultaneous deployments to this target.
-2. The Ubuntu runner checks out the repository, sets up Node.js 20, and runs `npm test`. A test failure ends the job before any upload.
+2. The runner initializes its Git workspace in SHA-256 mode to match this repository, fetches the workflow's exact commit using the read-only GitHub token, sets up Node.js 20, and runs `npm test`. A test failure ends the job before any upload.
 3. If tests pass, the runner creates a new `tmp/restart.txt` marker. Its changing contents ensure the file is uploaded on each deployment.
 4. The FTP Deploy Action connects to the configured Namecheap host over explicit FTPS. Credentials are read from GitHub Actions secrets, and strict TLS certificate validation is enabled. The action syncs the repository to the configured FTP directory, excluding `.git`, `.github`, `tests`, and `node_modules`.
 5. Uploading the refreshed marker at the app root's `tmp/restart.txt` prompts Passenger to restart the configured Node.js application.
