@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "start": "NODE_ENV=productionnode server.js",
+    "start": "NODE_ENV=production node server.js",
     "test": "node --test"
   }
 }
