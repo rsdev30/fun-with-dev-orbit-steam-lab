@@ -16,7 +16,11 @@ const contentTypes = {
   ".woff2": "font/woff2",
 };
 
-const server = http.createServer((req, res) => {
+function createServer(staticRoot = root) {
+  return http.createServer((req, res) => handleRequest(req, res, staticRoot));
+}
+
+function handleRequest(req, res, staticRoot) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" });
     res.end("Method not allowed");
@@ -34,8 +38,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (pathname !== "/" && !path.extname(pathname)) {
-    const appPath = pathname.endsWith("/") ? pathname : pathname + "/";
+  if (pathname !== "/" && !pathname.endsWith("/") && !path.extname(pathname)) {
+    const appPath = pathname + "/";
     res.writeHead(308, {
       Location: appPath === "/" ? "/index.html" : appPath + "index.html" + requestUrl.search,
     });
@@ -53,8 +57,8 @@ const server = http.createServer((req, res) => {
         : pathname;
   const requestedPath =
     publicPath === "/" || publicPath.endsWith("/") ? "/index.html" : publicPath;
-  const filePath = path.resolve(root, `.${requestedPath}`);
-  const relativePath = path.relative(root, filePath);
+  const filePath = path.resolve(staticRoot, `.${requestedPath}`);
+  const relativePath = path.relative(staticRoot, filePath);
   if (
     relativePath === ".." ||
     relativePath.startsWith(`..${path.sep}`) ||
@@ -101,6 +105,10 @@ const server = http.createServer((req, res) => {
       })
       .pipe(res);
   });
-});
+}
 
-server.listen(Number(process.env.PORT) || 3000);
+if (require.main === module) {
+  createServer().listen(Number(process.env.PORT) || 3000);
+}
+
+module.exports = { createServer };
