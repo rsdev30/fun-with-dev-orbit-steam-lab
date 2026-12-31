@@ -2,13 +2,18 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 
-const root = __dirname;
+const root = path.join(__dirname, "dist");
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
 };
 
 const server = http.createServer((req, res) => {
@@ -20,7 +25,7 @@ const server = http.createServer((req, res) => {
 
   let pathname;
   try {
-    pathname = decodeURIComponent((req.url || "/").split("?")[0]);
+    pathname = decodeURIComponent(new URL(req.url || "/", "http://localhost").pathname);
   } catch {
     res.writeHead(400);
     res.end("Bad request");
@@ -30,7 +35,6 @@ const server = http.createServer((req, res) => {
   const filePath = path.resolve(root, `.${pathname === "/" ? "/index.html" : pathname}`);
   const relativePath = path.relative(root, filePath);
   if (
-    (relativePath !== "index.html" && !relativePath.startsWith(`src${path.sep}`)) ||
     relativePath === ".." ||
     relativePath.startsWith(`..${path.sep}`) ||
     path.isAbsolute(relativePath)

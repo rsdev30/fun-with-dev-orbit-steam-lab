@@ -2,81 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Orbit · STEAM Lab</title>
-    <link rel="stylesheet" href="src/styles.css" />
   </head>
   <body>
-    <header>
-      <svg
-        width="39"
-        height="39"
-        viewBox="-21 -21 42 42"
-        fill="none"
-        stroke="#6654dc"
-        stroke-width="2.6"
-      >
-        <ellipse rx="20" ry="9" transform="rotate(-40)" />
-        <ellipse rx="20" ry="9" transform="rotate(40)" />
-        <circle r="3" fill="#6654dc" /></svg
-      >Orbit<small>STEAM LAB</small>
-    </header>
-    <main>
-      <nav id="menu"></nav>
-      <section>
-        <div class="row">
-          <div>
-            <small id="subject"></small>
-            <h1 id="title"></h1>
-          </div>
-          <button id="edit">⚙ Inputs</button>
-        </div>
-        <p id="intro"></p>
-        <article>
-          <div id="stage">
-            <canvas
-              width="1440"
-              height="580"
-              aria-label="Lesson animation"
-            ></canvas>
-            <div id="key"></div>
-          </div>
-          <footer>
-            <button id="reset" aria-label="Restart">↺</button
-            ><button id="prev" aria-label="Previous step">◀</button
-            ><button class="primary" id="play" aria-label="Play">▶</button
-            ><button id="next" aria-label="Next step">▶</button
-            ><input type="range" min="0" id="seek" aria-label="Step" /><span
-              id="count"
-            ></span
-            ><select id="speed" aria-label="Playback speed">
-              <option>0.5×</option>
-              <option selected>1×</option>
-              <option>2×</option>
-              <option>4×</option>
-            </select>
-          </footer>
-        </article>
-        <aside aria-live="polite">
-          <small id="step"></small>
-          <h2 id="action"></h2>
-          <p id="why"></p>
-          <p id="tip"></p>
-        </aside>
-      </section>
-    </main>
-    <dialog>
-      <form>
-        <h2>Customize animation</h2>
-        <div id="fields"></div>
-        <p id="error" role="alert"></p>
-        <div class="row">
-          <button type="button" id="cancel">Cancel</button
-          ><button class="primary">Generate animation</button>
-        </div>
-      </form>
-    </dialog>
-    <script src="./src/engine.js"></script>
-    <script src="./src/app.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
