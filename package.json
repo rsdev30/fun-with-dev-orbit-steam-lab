@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "start": "node server.js",
+    "stage:public": "node scripts/copy-dist-to-public.mjs",
+    "start": "npm run stage:public && node server.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

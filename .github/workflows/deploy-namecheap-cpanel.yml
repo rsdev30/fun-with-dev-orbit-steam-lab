@@ -40,6 +40,9 @@ jobs:
       - name: Build production site
         run: npm run build
 
+      - name: Copy production site to public directory
+        run: npm run stage:public
+
       - name: Validate FTPS destination
         env:
           FTP_SERVER_DIR: ${{ vars.CPANEL_FTP_SERVER_DIR }}

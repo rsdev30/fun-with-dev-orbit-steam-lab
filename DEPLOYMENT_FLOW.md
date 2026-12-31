@@ -12,23 +12,24 @@ flowchart TD
     F --> G{npm test passes?}
     G -- No --> H[Stop job<br/>No upload or restart]
     G -- Yes --> I[Build Vite site into dist]
-    I --> J[Create a fresh tmp/restart.txt marker]
-    J --> K[FTP Deploy Action connects over FTPS<br/>using repository secrets]
-    K --> L[Sync application files to configured FTP directory]
-    L --> M[Upload refreshed app-root/tmp/restart.txt]
-    M --> N[Passenger restarts configured Node.js app]
-    N --> O[server.js serves dist/index.html and assets]
-    O --> P[Visitor opens the cPanel app URL]
+    I --> J[Copy dist contents to public]
+    J --> K[Create a fresh tmp/restart.txt marker]
+    K --> L[FTP Deploy Action connects over FTPS<br/>using repository secrets]
+    L --> M[Sync application files to configured FTP directory]
+    M --> N[Upload refreshed app-root/tmp/restart.txt]
+    N --> O[Passenger restarts configured Node.js app]
+    O --> P[server.js serves public/index.html and assets]
+    P --> Q[Visitor opens the cPanel app URL]
 ```
 
 ## What happens at each stage
 
 1. A push to `main` or a manual workflow run starts the job. The workflow's concurrency group prevents simultaneous deployments to this target.
 2. The runner initializes its Git workspace in SHA-256 mode to match this repository, fetches the workflow's exact commit using the read-only GitHub token, sets up Node.js 22.24.0, installs locked dependencies, and runs `npm test` and `npm run build`. A test or build failure ends the job before any upload.
-3. If tests and build pass, the runner creates a new `tmp/restart.txt` marker. Its changing contents ensure the file is uploaded on each deployment.
-4. The FTP Deploy Action connects to the configured Namecheap host over explicit FTPS. Credentials are read from GitHub Actions secrets, and strict TLS certificate validation is enabled. The action syncs the repository to the configured FTP directory, excluding `.git`, `.github`, `tests`, and `node_modules`.
+3. If tests and build pass, the workflow stages the generated `dist/` files in `public/`.
+4. The runner creates a new `tmp/restart.txt` marker. Its changing contents ensure the file is uploaded on each deployment. The FTP Deploy Action connects to the configured Namecheap host over explicit FTPS. Credentials are read from GitHub Actions secrets, and strict TLS certificate validation is enabled. The action syncs the repository to the configured FTP directory, excluding `.git`, `.github`, `tests`, and `node_modules`.
 5. Uploading the refreshed marker at the app root's `tmp/restart.txt` prompts Passenger to restart the configured Node.js application.
-6. cPanel runs the app's `server.js`. It serves the Vite production build in `dist/` at the application's configured URL.
+6. cPanel runs the app's `server.js`. It serves `public/index.html` and its assets at the application's configured URL.
 
 ## cPanel and GitHub configuration
 

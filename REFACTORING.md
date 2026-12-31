@@ -20,7 +20,7 @@ The page markup and lesson UI were written directly in `index.html`. `src/app.js
 
 6. **Configured Vite and TypeScript.** `vite.config.mts` enables the React plugin and uses relative asset paths. `tsconfig.json` enables strict type checking for the app, tests, and Vite configuration.
 
-7. **Updated production serving and deployment.** `server.js` serves files from the built `dist/` directory instead of exposing the source scripts. The deployment workflow runs `npm ci`, tests, and `npm run build` before uploading the application. The Passenger server then serves the generated Vite assets. The README and deployment guide were updated to describe this workflow.
+7. **Updated production serving and deployment.** Vite's `dist/` output is copied into the generated `public/` directory, and `server.js` serves that directory instead of exposing source scripts. Vite's own `publicDir` input is disabled to avoid treating this generated serving directory as build input. The deployment workflow runs `npm ci`, tests, builds, and stages the output before uploading the application. The README and deployment guide were updated to describe this workflow.
 
 ## Verification
 
