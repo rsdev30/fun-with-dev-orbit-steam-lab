@@ -34,17 +34,23 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (pathname !== "/" && !pathname.endsWith("/") && !path.extname(pathname)) {
+  if (pathname !== "/" && !path.extname(pathname)) {
+    const appPath = pathname.endsWith("/") ? pathname : pathname + "/";
     res.writeHead(308, {
-      Location: requestUrl.pathname + "/" + requestUrl.search,
+      Location: appPath === "/" ? "/index.html" : appPath + "index.html" + requestUrl.search,
     });
     res.end();
     return;
   }
 
   const assetPathIndex = pathname.indexOf("/assets/");
+  const indexPathIndex = pathname.lastIndexOf("/index.html");
   const publicPath =
-    assetPathIndex >= 0 ? pathname.slice(assetPathIndex) : pathname;
+    assetPathIndex >= 0
+      ? pathname.slice(assetPathIndex)
+      : indexPathIndex >= 0
+        ? pathname.slice(indexPathIndex)
+        : pathname;
   const requestedPath =
     publicPath === "/" || publicPath.endsWith("/") ? "/index.html" : publicPath;
   const filePath = path.resolve(root, `.${requestedPath}`);

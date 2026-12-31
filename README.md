@@ -17,6 +17,8 @@ Pick bubble sort, binary search, projectile motion or rose curves. Use Inputs to
 
 This project includes a small Node.js server (`server.js`) that serves the staged Vite production build from `public/` and listens on the port assigned by cPanel. In cPanel, create a Node.js application using Node.js 20, set its application root to a directory outside `public_html`, and set its startup file to `server.js`. The workflow builds the app, copies `dist/` into `public/`, uploads the app root over FTPS, and uploads a refreshed `tmp/restart.txt` marker so Passenger restarts the app.
 
+The application URL can be opened with or without a trailing slash. For example, `/orbit` redirects to `/orbit/index.html`; the app path is retained so Vite assets continue to load from the cPanel application URL.
+
 Create a dedicated cPanel FTP account with write access to the Node.js application's root, and use FTPS (explicit TLS) on port 21. Add these repository Actions secrets:
 
 - `CPANEL_FTP_HOST`: the Namecheap FTP hostname covered by its TLS certificate

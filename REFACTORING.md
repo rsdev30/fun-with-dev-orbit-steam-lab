@@ -20,12 +20,12 @@ The page markup and lesson UI were written directly in `index.html`. `src/app.js
 
 6. **Configured Vite and TypeScript.** `vite.config.mts` enables the React plugin and uses relative asset paths. `tsconfig.json` enables strict type checking for the app, tests, and Vite configuration.
 
-7. **Updated production serving and deployment.** Vite's `dist/` output is copied into the generated `public/` directory, and `server.js` serves that directory instead of exposing source scripts. Vite's own `publicDir` input is disabled to avoid treating this generated serving directory as build input. The deployment workflow runs `npm ci`, tests, builds, and stages the output before uploading the application. The README and deployment guide were updated to describe this workflow.
+7. **Updated production serving and deployment.** Vite's `dist/` output is copied into the generated `public/` directory, and `server.js` serves that directory instead of exposing source scripts. Vite's own `publicDir` input is disabled to avoid treating this generated serving directory as build input. The deployment workflow runs `npm ci`, tests, builds, and stages the output before uploading the application. For cPanel subpath deployments, extensionless URLs redirect to the matching `index.html` URL while retaining the app path and query string, allowing relative Vite assets to resolve correctly. The README and deployment guide were updated to describe this workflow.
 
 ## Verification
 
 - `npm ci` installs successfully from the lockfile.
 - `npm test` passes all four engine tests.
 - `npm run build` completes TypeScript checking and creates the Vite production build.
-- A production-server smoke check confirmed the built HTML, JavaScript, and CSS are served successfully and source-file URLs return 404.
+- Production-server smoke checks confirmed extensionless app URLs redirect to `index.html`, prefixed JavaScript and CSS assets are served successfully, and source-file URLs return 404.
 - A browser-based visual check was not run because Chrome was unavailable in the environment.

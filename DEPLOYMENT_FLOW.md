@@ -18,7 +18,7 @@ flowchart TD
     L --> M[Sync application files to configured FTP directory]
     M --> N[Upload refreshed app-root/tmp/restart.txt]
     N --> O[Passenger restarts configured Node.js app]
-    O --> P[server.js serves public/index.html and assets]
+    O --> P[server.js redirects app URL to public/index.html and serves assets]
     P --> Q[Visitor opens the cPanel app URL]
 ```
 
@@ -29,7 +29,7 @@ flowchart TD
 3. If tests and build pass, the workflow stages the generated `dist/` files in `public/`.
 4. The runner creates a new `tmp/restart.txt` marker. Its changing contents ensure the file is uploaded on each deployment. The FTP Deploy Action connects to the configured Namecheap host over explicit FTPS. Credentials are read from GitHub Actions secrets, and strict TLS certificate validation is enabled. The action syncs the repository to the configured FTP directory, excluding `.git`, `.github`, `tests`, and `node_modules`.
 5. Uploading the refreshed marker at the app root's `tmp/restart.txt` prompts Passenger to restart the configured Node.js application.
-6. cPanel runs the app's `server.js`. It serves `public/index.html` and its assets at the application's configured URL.
+6. cPanel runs the app's `server.js`. An extensionless application URL such as `/orbit` redirects to `/orbit/index.html`, preserving its query string and application path. The server serves `public/index.html` and resolves the Vite assets under that same path.
 
 ## cPanel and GitHub configuration
 
@@ -43,6 +43,8 @@ The workflow expects these repository Actions secrets and variable:
 | `CPANEL_FTP_USER` | Secret | Dedicated FTP username |
 | `CPANEL_FTP_PASSWORD` | Secret | FTP password |
 | `CPANEL_FTP_SERVER_DIR` | Repository variable | App root path relative to the FTP account's starting directory; include a trailing slash |
+
+The application URL works with or without a trailing slash. The server redirects extensionless app paths to their `index.html` URL, so visitors can use the configured URL directly.
 
 After adding the secrets, deployments run on pushes to `main`; they can also be started manually from the repository's **Actions** tab.
 
