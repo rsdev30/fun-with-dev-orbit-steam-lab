@@ -23,16 +23,31 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  let requestUrl;
   let pathname;
   try {
-    pathname = decodeURIComponent(new URL(req.url || "/", "http://localhost").pathname);
+    requestUrl = new URL(req.url || "/", "http://localhost");
+    pathname = decodeURIComponent(requestUrl.pathname);
   } catch {
     res.writeHead(400);
     res.end("Bad request");
     return;
   }
 
-  const filePath = path.resolve(root, `.${pathname === "/" ? "/index.html" : pathname}`);
+  if (pathname !== "/" && !pathname.endsWith("/") && !path.extname(pathname)) {
+    res.writeHead(308, {
+      Location: requestUrl.pathname + "/" + requestUrl.search,
+    });
+    res.end();
+    return;
+  }
+
+  const assetPathIndex = pathname.indexOf("/assets/");
+  const publicPath =
+    assetPathIndex >= 0 ? pathname.slice(assetPathIndex) : pathname;
+  const requestedPath =
+    publicPath === "/" || publicPath.endsWith("/") ? "/index.html" : publicPath;
+  const filePath = path.resolve(root, `.${requestedPath}`);
   const relativePath = path.relative(root, filePath);
   if (
     relativePath === ".." ||

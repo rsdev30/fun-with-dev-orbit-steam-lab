@@ -45,3 +45,9 @@ The workflow expects these repository Actions secrets and variable:
 | `CPANEL_FTP_SERVER_DIR` | Repository variable | App root path relative to the FTP account's starting directory; include a trailing slash |
 
 After adding the secrets, deployments run on pushes to `main`; they can also be started manually from the repository's **Actions** tab.
+
+## Official deployment references
+
+- [Namecheap: How to host a Node.js app on Shared Hosting (cPanel)](https://www.namecheap.com/support/knowledgebase/article/10853/27/how-to-host-a-nodejs-app-on-shared-hosting-cpanel/) — end-to-end Namecheap setup, file upload, startup configuration, and troubleshooting.
+- [Namecheap: How to work with the Setup Node.js App plugin](https://www.namecheap.com/support/knowledgebase/article/10047/2182/how-to-work-with-the-setup-nodejs-app-plugin/) — creating and managing the cPanel Node.js application.
+- [cPanel: Using Passenger Applications](https://docs.cpanel.net/knowledge-base/web-services/using-passenger-applications/) — background on how cPanel runs Passenger applications.
