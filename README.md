@@ -1,9 +1,25 @@
-# fun-with-dev-orbit-steam-lab
-Portfolio demo apps
+# Fun with Dev — Orbit STEAM Lab
 
 ## Orbit — STEAM Lab
 
-Pick bubble sort, binary search, projectile motion or rose curves. Use Inputs to change the example, then play or scrub through the generated explanation.
+Orbit is an interactive learning app for exploring computer science, science, engineering, art, and mathematics together. It turns concepts into animated, step-by-step lessons that learners can customize, play, pause, and scrub through.
+
+The lessons connect disciplines in concrete ways:
+
+- **Computer science:** bubble sort and binary search make comparisons, ordering, search intervals, and algorithm behavior visible.
+- **Physics and mathematics:** projectile motion connects trigonometry, velocity, and gravity to a changing trajectory.
+- **Mathematics and art:** rose curves turn polar coordinates and trigonometric periodicity into symmetric drawings.
+
+The app is also a hands-on software engineering lab. Its interactive lessons are built with React, TypeScript, Canvas, and Vite; the project exercises input validation, state management, automated tests, production builds, and deployment automation in one small application.
+
+## Practice software delivery
+
+The repository demonstrates more than one way to package or host the same frontend:
+
+- **Namecheap cPanel:** the configured GitHub Actions workflow builds the Vite app, stages its static files, and uploads the Node.js/Passenger app root over FTPS. `server.js` serves the staged site using the port assigned by cPanel.
+- **Static hosting:** Vite also produces a self-contained static build in `dist/`, which can be published to a static web host. This repository currently automates deployment to Namecheap cPanel; other hosting providers would need their own deployment configuration.
+
+Comparing these options helps practice how build output, URL paths, server entry points, runtime ports, secrets, and deployment steps vary between hosting services.
 
 ### Development
 
@@ -28,3 +44,5 @@ Create a dedicated cPanel FTP account with write access to the Node.js applicati
 Add a repository Actions variable named `CPANEL_FTP_SERVER_DIR` for the app root path from the FTP account's starting directory, including a trailing slash. The workflow tests and builds the project before uploading. Push to `main` or run **Deploy to Namecheap cPanel** manually from the Actions tab. Inputs and playback state last until the page reloads.
 
 See [DEPLOYMENT_FLOW.md](./DEPLOYMENT_FLOW.md) for a Mermaid diagram and a step-by-step overview of the deployment.
+
+See [REFACTORING.md](./REFACTORING.md) for the TypeScript/React/Vite migration and [SKILLS_DEMONSTRATED.md](./SKILLS_DEMONSTRATED.md) for a project-based skills inventory.
